@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - SmartEduKit AI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="avatar-placeholder mb-3">
+                    <i class="bi bi-person-circle display-1 text-primary"></i>
+                </div>
+                <h4>{{ user.full_name or user.username }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                
+                <div class="learning-style-badge mb-3">
+                    <span class="badge bg-{{ 'primary' if user.learning_style == 'balanced' else 'info' if user.learning_style == 'auditory' else 'success' if user.learning_style == 'kinesthetic' else 'warning' if user.learning_style == 'visual' else 'secondary' }}">
+                        {{ user.learning_style|title }} Learner
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-graph-up"></i> Learning Statistics</h6>
+            </div>
+            <div class="card-body">
+                <div class="stat-item mb-3">
+                    <small class="text-muted">Topics Studied</small>
+                    <div class="fw-bold">{{ stats.total_topics_studied or 0 }}</div>
+                </div>
+                <div class="stat-item mb-3">
+                    <small class="text-muted">Overall Proficiency</small>
+                    <div class="fw-bold text-success">{{ "%.1f"|format(stats.overall_proficiency or 0) }}%</div>
+                </div>
+                <div class="stat-item">
+                    <small class="text-muted">Last Active</small>
+                    <div class="fw-bold">{{ stats.last_active.strftime('%Y-%m-%d') if stats.last_active else 'Never' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> Profile Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="profile-form">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" 
+                                   value="{{ user.full_name or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" 
+                                   value="{{ user.username }}" readonly>
+                            <div class="form-text">Username cannot be changed</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="learning_style" class="form-label">Learning Style</label>
+                        <select class="form-select" id="learning_style">
+                            <option value="balanced" {{ 'selected' if user.learning_style == 'balanced' }}>Balanced</option>
+                            <option value="visual" {{ 'selected' if user.learning_style == 'visual' }}>Visual Learner</option>
+                            <option value="auditory" {{ 'selected' if user.learning_style == 'auditory' }}>Auditory Learner</option>
+                            <option value="kinesthetic" {{ 'selected' if user.learning_style == 'kinesthetic' }}>Kinesthetic Learner</option>
+                            <option value="reading_writing" {{ 'selected' if user.learning_style == 'reading_writing' }}>Reading/Writing Learner</option>
+                        </select>
+                        <div class="form-text">
+                            Your learning style helps AI personalize content for you
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Voice Assistant</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="voice_enabled" checked>
+                            <label class="form-check-label" for="voice_enabled">
+                                Enable voice commands and text-to-speech
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-robot"></i> AI Tutor Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Content Difficulty</label>
+                    <select class="form-select" id="difficulty_level">
+                        <option value="auto">Auto-adjust based on performance</option>
+                        <option value="beginner">Beginner Level</option>
+                        <option value="intermediate">Intermediate Level</option>
+                        <option value="advanced">Advanced Level</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Feedback Frequency</label>
+                    <select class="form-select" id="feedback_frequency">
+                        <option value="high">High - After every topic</option>
+                        <option value="medium" selected>Medium - After each section</option>
+                        <option value="low">Low - Only when requested</option>
+                    </select>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="adaptive_learning" checked>
+                    <label class="form-check-label" for="adaptive_learning">
+                        Enable adaptive learning (AI adjusts content based on your performance)
+                    </label>
+                </div>
+                
+                <button class="btn btn-outline-primary" onclick="saveAISettings()">
+                    <i class="bi bi-robot"></i> Update AI Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('profile-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const learningStyle = document.getElementById('learning_style').value;
+    
+    try {
+        const response = await fetch('/api/update_learning_style', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                learning_style: learningStyle
+            })
+        });
+        
+        if (response.ok) {
+            showToast('Profile updated successfully!', 'success');
+        } else {
+            throw new Error('Failed to update profile');
+        }
+    } catch (error) {
+        console.error('Profile update error:', error);
+        showToast('Error updating profile', 'error');
+    }
+});
+
+function saveAISettings() {
+    // Save AI settings to localStorage
+    const settings = {
+        difficulty: document.getElementById('difficulty_level').value,
+        feedback: document.getElementById('feedback_frequency').value,
+        adaptive: document.getElementById('adaptive_learning').checked,
+        voice: document.getElementById('voice_enabled').checked
+    };
+    
+    localStorage.setItem('smartedukit_ai_settings', JSON.stringify(settings));
+    showToast('AI settings saved!', 'success');
+}
+
+// Load saved settings
+document.addEventListener('DOMContentLoaded', function() {
+    const savedSettings = localStorage.getItem('smartedukit_ai_settings');
+    if (savedSettings) {
+        const settings = JSON.parse(savedSettings);
+        document.getElementById('difficulty_level').value = settings.difficulty;
+        document.getElementById('feedback_frequency').value = settings.feedback;
+        document.getElementById('adaptive_learning').checked = settings.adaptive;
+        document.getElementById('voice_enabled').checked = settings.voice;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} - SmartEduKit AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>
+            <i class="bi bi-{{ subject.icon }} text-primary"></i>
+            {{ subject.name }}
+        </h2>
+        <p class="text-muted">{{ subject.description }}</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+    {% for topic in topics %}
+    <div class="col-md-6 mb-4">
+        <div class="card topic-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title">{{ topic.name }}</h5>
+                    <span class="badge bg-{% if topic.difficulty_level <= 2 %}success{% elif topic.difficulty_level <= 4 %}warning{% else %}danger{% endif %}">
+                        Level {{ topic.difficulty_level }}
+                    </span>
+                </div>
+                
+                <p class="card-text text-muted">{{ topic.description }}</p>
+                
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar bg-success" 
+                         style="width: {{ topic.proficiency }}%"
+                         title="{{ topic.proficiency }}% Proficiency">
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        {% if topic.times_studied > 0 %}
+                            Studied {{ topic.times_studied }} time{{ 's' if topic.times_studied > 1 }}
+                        {% else %}
+                            Not started
+                        {% endif %}
+                    </small>
+                    
+                    <div class="btn-group">
+                        <a href="{{ url_for('learn_topic', topic_id=topic.id) }}" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-book"></i> Learn
+                        </a>
+                        <a href="{{ url_for('take_test', topic_id=topic.id) }}" 
+                           class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-pencil-square"></i> Test
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

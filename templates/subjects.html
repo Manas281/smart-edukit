@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Subjects - SmartEduKit AI{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2><i class="bi bi-book"></i> All Subjects</h2>
+                <p class="text-muted">Choose a subject to start learning</p>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for subject in subjects %}
+    <div class="col-xl-4 col-lg-6 mb-4">
+        <div class="card subject-card h-100">
+            <div class="card-header bg-{{ 'success' if subject.difficulty == 'Beginner' else 'warning' if subject.difficulty == 'Intermediate' else 'danger' }} text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-{{ subject.icon }}"></i>
+                    {{ subject.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ subject.description }}</p>
+                
+                <div class="subject-details mb-3">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <small class="text-muted">Topics</small>
+                            <div class="fw-bold text-primary">{{ subject.topic_count or 0 }}</div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Level</small>
+                            <div class="fw-bold text-{{ 'success' if subject.difficulty == 'Beginner' else 'warning' if subject.difficulty == 'Intermediate' else 'danger' }}">
+                                {{ subject.difficulty or 'Beginner' }}
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Duration</small>
+                            <div class="fw-bold text-info">{{ subject.estimated_hours or 10 }}h</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress mb-3" style="height: 6px;">
+                    <div class="progress-bar bg-primary" style="width: {{ subject.completion_percentage or 0 }}%"></div>
+                </div>
+                <small class="text-muted">{{ subject.completion_percentage or 0 }}% completed</small>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('subject_topics', subject_id=subject.id) }}" 
+                   class="btn btn-primary w-100">
+                    <i class="bi bi-arrow-right"></i> Explore Subject
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-book display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No Subjects Available</h4>
+                <p class="text-muted">Check back later for new subjects.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Learning Tips -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb text-warning"></i> Learning Tips</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span>Start with beginner subjects</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span>Take tests to assess your knowledge</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span>Review topics regularly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
